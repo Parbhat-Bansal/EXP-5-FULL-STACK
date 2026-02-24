@@ -1,52 +1,47 @@
-import { createSlice } from "@reduxjs/toolkit";
+const initialState = {
+  tasks: []
+};
 
-const initialState = [];
+export const reducer = (state = initialState, action) => {
+  switch (action.type) {
+    case "ADD_TASK":
+      return {
+        ...state,
+        tasks: [
+          ...state.tasks,
+          {
+            id: Date.now(),
+            title: action.payload,
+            status: "pending"
+          }
+        ]
+      };
 
-const addTodoReducer = createSlice({
-  name: "todos",
-  initialState,
-  reducers: {
-    //here we will write our reducer
-    //Adding todos
-    addTodos: (state, action) => {
-      state.push(action.payload);
+    case "REMOVE_TASK":
+      return {
+        ...state,
+        tasks: state.tasks.filter(
+          (task) => task.id !== action.payload
+        )
+      };
+
+    case "TOGGLE_STATUS":
+      return {
+        ...state,
+        tasks: state.tasks.map((task) =>
+          task.id === action.payload
+            ? {
+                ...task,
+                status:
+                  task.status === "pending"
+                    ? "done"
+                    : "pending"
+              }
+            : task
+        )
+      };
+
+    default:
       return state;
-    },
-    //remove todos
-    removeTodos: (state, action) => {
-      return state.filter((item) => item.id !== action.payload);
-    },
-    //update todos
-    updateTodos: (state, action) => {
-      return state.map((todo) => {
-        if (todo.id === action.payload.id) {
-          return {
-            ...todo,
-            item: action.payload.item,
-          };
-        }
-        return todo;
-      });
-    },
-    //completed
-    completeTodos: (state, action) => {
-      return state.map((todo) => {
-        if (todo.id === action.payload) {
-          return {
-            ...todo,
-            completed: true,
-          };
-        }
-        return todo;
-      });
-    },
-  },
-});
-
-export const {
-  addTodos,
-  removeTodos,
-  updateTodos,
-  completeTodos,
-} = addTodoReducer.actions;
-export const reducer = addTodoReducer.reducer;
+  }
+};

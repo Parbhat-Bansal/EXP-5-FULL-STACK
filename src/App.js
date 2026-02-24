@@ -1,27 +1,59 @@
-import "./css/main.css";
-import DisplayTodos from "./components/DisplayTodos";
-import Todos from "./components/Todos";
+import React, { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
-import { motion } from "framer-motion";
 function App() {
+  const [title, setTitle] = useState("");
+  const dispatch = useDispatch();
+  const tasks = useSelector((state) => state.tasks);
+
+  const handleAdd = () => {
+    dispatch({ type: "ADD_TASK", payload: title });
+    setTitle("");
+  };
+
   return (
-    <div className="App">
-      <motion.h1
-        initial={{ y: -200 }}
-        animate={{ y: 0 }}
-        transition={{ type: "spring", duration: 0.5 }}
-        whileHover={{ scale: 1.1 }}
-      >
-        Todo App
-      </motion.h1>
-      <motion.div
-        initial={{ y: 1000 }}
-        animate={{ y: 0 }}
-        transition={{ type: "spring", duration: 1 }}
-      >
-        <Todos />
-        <DisplayTodos />
-      </motion.div>
+    <div>
+      <h2>Basic Redux Todo</h2>
+
+      <input
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <button onClick={handleAdd}>Add</button>
+
+      <ul>
+        {tasks.map((task) => (
+          <li key={task.id}>
+            <span
+              onClick={() =>
+                dispatch({
+                  type: "TOGGLE_STATUS",
+                  payload: task.id
+                })
+              }
+              style={{
+                textDecoration:
+                  task.status === "done"
+                    ? "line-through"
+                    : "none"
+              }}
+            >
+              {task.title} ({task.status})
+            </span>
+
+            <button
+              onClick={() =>
+                dispatch({
+                  type: "REMOVE_TASK",
+                  payload: task.id
+                })
+              }
+            >
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
